@@ -1,0 +1,12 @@
+MOBILE CONTROLS PATCH
+
+This patch adds an on-screen movement joystick and ATTACK button at runtime.
+It does not create the 3D level, hero model, animations, enemies, or a finished game.
+
+IMPORTANT:
+1. Replace PlayerController.cs with the file in this patch.
+2. Add MobileControls.cs to Assets/Scripts.
+3. In MobileControls.cs, MobileControlsInputSetter.OnInputChanged must feed MoveInput.
+   (See the required small connection below.)
+
+The project uses the legacy Unity Input Manager for keyboard fallback.
