@@ -2,10 +2,15 @@ using UnityEngine;
 
 public class EnemyAI : MonoBehaviour
 {
-    public float detectRange = 12f;
+    public float detectRange = 14f;
     public float moveSpeed = 2.2f;
+    public float attackRange = 1.7f;
     public int health = 3;
+    public int contactDamage = 8;
+    public float attackCooldown = 1.4f;
+
     Transform player;
+    float nextAttackTime;
 
     void Start()
     {
@@ -16,15 +21,22 @@ public class EnemyAI : MonoBehaviour
     void Update()
     {
         if (!player) return;
-        float distance = Vector3.Distance(transform.position, player.position);
-        if (distance <= detectRange)
+        Vector3 delta = player.position - transform.position;
+        delta.y = 0f;
+        float distance = delta.magnitude;
+        if (distance > detectRange) return;
+
+        if (delta.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.Slerp(transform.rotation,
+                Quaternion.LookRotation(delta), 5f * Time.deltaTime);
+
+        if (distance > attackRange)
+            transform.position += transform.forward * moveSpeed * Time.deltaTime;
+        else if (Time.time >= nextAttackTime)
         {
-            Vector3 dir = player.position - transform.position; dir.y = 0;
-            if (dir.sqrMagnitude > 0.1f)
-            {
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 5f * Time.deltaTime);
-                transform.position += transform.forward * moveSpeed * Time.deltaTime;
-            }
+            nextAttackTime = Time.time + attackCooldown;
+            PlayerHealth hp = player.GetComponent<PlayerHealth>();
+            if (hp) hp.TakeDamage(contactDamage);
         }
     }
 

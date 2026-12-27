@@ -19,12 +19,12 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        Vector2 mobileInput = MobileControls.MoveInput;
-        float x = mobileInput.x;
-        float z = mobileInput.y;
+        Vector2 input = MobileControls.MoveInput;
+        float x = input.x;
+        float z = input.y;
 
-        // Keyboard fallback for testing in the Unity Editor.
-        if (mobileInput.sqrMagnitude < 0.001f)
+        // Keyboard fallback for Editor testing.
+        if (input.sqrMagnitude < 0.001f)
         {
             x = Input.GetAxisRaw("Horizontal");
             z = Input.GetAxisRaw("Vertical");
@@ -37,18 +37,16 @@ public class PlayerController : MonoBehaviour
             Vector3 right = cameraTransform.right;
             forward.y = 0f;
             right.y = 0f;
-            direction = (forward.normalized * z + right.normalized * x);
+            direction = forward.normalized * z + right.normalized * x;
         }
 
         direction = Vector3.ClampMagnitude(direction, 1f);
         controller.Move(direction * moveSpeed * Time.deltaTime);
 
         if (direction.sqrMagnitude > 0.01f)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
             transform.rotation = Quaternion.Slerp(
-                transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
-        }
+                transform.rotation, Quaternion.LookRotation(direction),
+                turnSpeed * Time.deltaTime);
 
         if (controller.isGrounded && verticalVelocity.y < 0f)
             verticalVelocity.y = -2f;
